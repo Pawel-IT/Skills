@@ -12,6 +12,10 @@ Test the CRM demo as a real user, using merged pull request history as the test 
 
 - Restart a forwarder from its script in ~/workspace/crm-test/ when it is not listening, then verify the login page returns 200 before testing.
 
+- A VM/runtime restart wipes the pip-installed `playwright` package (browsers stay cached). Reinstall with `pip install --user --break-system-packages playwright` and run scripts with `PYTHONPATH=/home/hatch/.local/lib/python3.12/site-packages`.
+
+- `page.goto` can time out on `networkidle` and `domcontentloaded` for some pages (Vite dev WebSocket stalls the load event) even while the site is up — use `wait_until="commit"` plus a manual wait.
+
 ## Build the test list from PR history
 
 - List closed pull requests for Pawel-IT/CRM_Filament through the GitHub connector, newest first, and take merged PRs as the test queue.
@@ -34,6 +38,12 @@ Test the CRM demo as a real user, using merged pull request history as the test 
 
 - Treat bad UX as a test failure even when the backend behaved correctly, unclear buttons, confusing layout, missing or vague error messages and silent failures all count.
 
+- On every page tested, note the debug bar Queries count (and request time) in the report, and flag any page well above the run's typical count — roughly 2x the median, or over ~200 queries — as a possible N+1 / performance issue. Log any other debug bar info that looks useful too — request time, memory, Livewire count, slow queries — kept short, one line per page.
+
+- Save every Playwright script in ~/workspace/crm-test/ under the area folder for what it tests, with a header comment naming the test, route, date, and related PR or failure.
+
+- In Playwright scripts, use stable references as much as possible: get_by_role, get_by_label, get_by_test_id, and get_by_placeholder first. Avoid fragile selectors such as exact text matches, CSS class names, nth() indexes, and XPath. Fall back to a fragile selector only when no stable reference exists, and note the fallback in the script header.
+
 ## Test permissions by role
 
 - Test each role with a user account that holds that role, such as Super Admin, Admin, Project Manager, Estimator and Read Only.
@@ -52,7 +62,7 @@ Test the CRM demo as a real user, using merged pull request history as the test 
 
 - Add at most one or two short sentences of detail, only when you added or submitted a file or specific data.
 
-- Append failures to the failures file immediately, with repro steps, the URL, and expected versus actual.
+- Append failures to the failures file immediately, with repro steps, the URL, and expected versus actual. Add a `Test:` line to each failure naming the Playwright script that reproduces it (or "Test script: not identified" if there is none).
 
 - Do not post anything to GitHub without the users explicit approval for that post, the report file comes first.
 
