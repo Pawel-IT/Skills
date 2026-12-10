@@ -1,8 +1,8 @@
 # Feature Review
 
-Review a feature that shipped in the CRM over the last few days: one code review per merged PR, a real-user browser walkthrough of the feature as an exec and as a project manager, and tests of the AI assistant's reads of the feature. The deliverable is a single report file. Nothing gets posted to GitHub unless the user explicitly asks for a specific post.
+Review a feature that shipped over the last few days: one code review per merged PR, a real-user browser walkthrough of the feature as an exec and as a project manager, and tests of the AI assistant's reads of the feature. The deliverable is a single report file. Nothing gets posted to GitHub unless the user explicitly asks for a specific post.
 
-The user names the feature (for example "Portfolio" or "Risks"). If they only name the area, confirm the PR list you find before starting the deep work; do not guess the scope.
+The user names the feature and the repo. If they only name the area, confirm the PR list you find before starting the deep work; do not guess the scope.
 
 ## 0. Ask first
 
@@ -15,7 +15,7 @@ Do not start the review until both are answered or the user accepts the defaults
 
 ## 1. Scope the PRs
 
-- List closed pull requests for Pawel-IT/CRM_Filament through the GitHub connector, newest first, and take the merged PRs whose titles belong to the feature area, within the date window the user gave (default: the last few days).
+- List closed pull requests for the repo the user names through the GitHub connector, newest first, and take the merged PRs whose titles belong to the feature area, within the date window the user gave (default: the last few days).
 - Archive-only PRs have no code — note them and skip them.
 - Related-but-separate work (assistant reads, other pages, other features) is out of scope unless the user includes it. Record the boundary in the report so the user can see what was excluded.
 - If a numbered slice is missing from the list (for example Risks slice 1), find it from the feature's OpenSpec change `tasks.md` or git history before declaring the set complete.
@@ -24,7 +24,7 @@ Do not start the review until both are answered or the user accepts the defaults
 
 Clone the repo to the VM first and review the local checkout — do not hammer the GitHub API with a `search_code` / `get_file_contents` call per file. The Dec 9 Portfolio + Risks review hit HTTP 429 mid-run and left 22 of 35 PRs unreviewed because every check went through the API.
 
-- Clone (or fetch) Pawel-IT/CRM_Filament into `~/workspace/crm-filament` and check out main. The Oct 8 snapshot that used to live there is stale — replace it with a fresh clone, never review from it. Use the API only for PR metadata: `list_pull_requests` for the list, and each PR's head/base SHAs.
+- Clone (or fetch) the repo the user names into a workspace checkout and check out main. If a stale snapshot already exists there, replace it with a fresh clone — never review from it. Use the API only for PR metadata: `list_pull_requests` for the list, and each PR's head/base SHAs.
 - Get each PR's diff locally: `git diff <base>...<head>` (or `git show <merge-commit>`), and read code with `rg` and `git show <sha>:<path>` instead of `search_code` and `get_file_contents`.
 - Verify claims against the local main checkout, same as before.
 - Clone needs a git credential for Pawel-IT on the VM (`gh auth login` once, or a credential helper wired to the connected account). Until that exists, fall back to the API in small batches and stop on the first 429 — do not retry, switch endpoints, or keep going.
