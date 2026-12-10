@@ -4,6 +4,15 @@ Review a feature that shipped in the CRM over the last few days: one code review
 
 The user names the feature (for example "Portfolio" or "Risks"). If they only name the area, confirm the PR list you find before starting the deep work; do not guess the scope.
 
+## 0. Ask first
+
+Before starting, ask the user two things (one question, both answers):
+
+- **OCR rules?** Whether to apply the OpenCodeReview rules in §2 (default yes). If no, the per-PR reviews still verify against main and still flag duplication and double-writes first — only the OCR rule checks are skipped.
+- **Which roles to test as?** Which personas for the browser walkthrough in §3 (default: exec and PM). Offer the lenses the feature has (for example PM, exec, estimator, superintendent) and let the user pick one or more, or name a specific demo user. The assistant tests in §4 use the same roles where the assistant supports them.
+
+Do not start the review until both are answered or the user accepts the defaults.
+
 ## 1. Scope the PRs
 
 - List closed pull requests for Pawel-IT/CRM_Filament through the GitHub connector, newest first, and take the merged PRs whose titles belong to the feature area, within the date window the user gave (default: the last few days).
@@ -13,7 +22,7 @@ The user names the feature (for example "Portfolio" or "Risks"). If they only na
 
 ## 2. Code review, one per PR
 
-Load the review rules first: every file in `.opencodereview/rules/` on main (actions, blade, components-layout, data-objects, filament, livewire, models, php-house, policies, queue-notifications, tests, _shared-notes). Also `docs/fable_review.md` if it reads as review guidance. Apply the rules; where a rule and the PR disagree, say so with the rule named.
+Load the review rules first, if the user wants OCR (see §0): every file in `.opencodereview/rules/` on main (actions, blade, components-layout, data-objects, filament, livewire, models, php-house, policies, queue-notifications, tests, _shared-notes). Also `docs/fable_review.md` if it reads as review guidance. Apply the rules; where a rule and the PR disagree, say so with the rule named.
 
 For each PR, through the GitHub connector (`pull_request_read` get / get_diff / get_files):
 
@@ -28,7 +37,7 @@ Delegate with a coordinator when the PR count is large: one coordinator, at most
 
 Read the runbook first: `~/workspace/crm-test/CRM-TESTING-WORKFLOW.md` (and the `crm_demo_testing` skill). Reach the demo only through the tunnel forwarders — never the cloud browser, which cannot resolve the tailnet hostname. Save scripts under `~/workspace/crm-test/` grouped by area with the header comment the runbook requires, and screenshots under `~/workspace/crm-test/screenshots/`.
 
-Walk the full feature twice: once as an exec (what does the business need to know?) and once as a project manager (what do I do today?). Use the feature's own persona/lens switcher where one exists. Cover every surface the PRs touched. Read-only walkthrough first; only try a data-entry path if you need it to answer the data question, and revert anything you change. Never change the pawelmesa account, never finalize anything, no destructive changes.
+Walk the full feature once per role the user picked in §0 (default: exec, then PM). An exec pass asks what the business needs to know; a PM pass asks what to do today. Use the feature's own persona/lens switcher where one exists. Cover every surface the PRs touched. Read-only walkthrough first; only try a data-entry path if you need it to answer the data question, and revert anything you change. Never change the pawelmesa account, never finalize anything, no destructive changes.
 
 Answer each of these with evidence from the walkthrough, not from code:
 
