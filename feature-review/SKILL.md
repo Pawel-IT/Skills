@@ -22,6 +22,13 @@ Do not start the review until both are answered or the user accepts the defaults
 
 ## 2. Code review, one per PR
 
+Clone the repo to the VM first and review the local checkout — do not hammer the GitHub API with a `search_code` / `get_file_contents` call per file. The Dec 9 Portfolio + Risks review hit HTTP 429 mid-run and left 22 of 35 PRs unreviewed because every check went through the API.
+
+- Clone (or fetch) Pawel-IT/CRM_Filament into `~/workspace/crm-filament` and check out main. The Oct 8 snapshot that used to live there is stale — replace it with a fresh clone, never review from it. Use the API only for PR metadata: `list_pull_requests` for the list, and each PR's head/base SHAs.
+- Get each PR's diff locally: `git diff <base>...<head>` (or `git show <merge-commit>`), and read code with `rg` and `git show <sha>:<path>` instead of `search_code` and `get_file_contents`.
+- Verify claims against the local main checkout, same as before.
+- Clone needs a git credential for Pawel-IT on the VM (`gh auth login` once, or a credential helper wired to the connected account). Until that exists, fall back to the API in small batches and stop on the first 429 — do not retry, switch endpoints, or keep going.
+
 Load the review rules first, if the user wants OCR (see §0): every file in `.opencodereview/rules/` on main (actions, blade, components-layout, data-objects, filament, livewire, models, php-house, policies, queue-notifications, tests, _shared-notes). Also `docs/fable_review.md` if it reads as review guidance. Apply the rules; where a rule and the PR disagree, say so with the rule named.
 
 For each PR, through the GitHub connector (`pull_request_read` get / get_diff / get_files):
